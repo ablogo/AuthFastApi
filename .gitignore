@@ -3,24 +3,21 @@
 *bin
 *wwwroot
 *.pem
+.builds
+*.code-workspace
 
-# Nestjs specific
+# Nextjs specific
 .next
-/dist
 /build
 
 # Logs
 logs
 *.log
-npm-debug.log*
-pnpm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-lerna-debug.log*
 
-# temp directory
+# Temp directory
 .temp
-.tmp
+*.tmp
+host/
 
 # Environment files
 .env
@@ -33,7 +30,8 @@ venv/
 #*Dockerfile
 
 # Kubernetes
-*kubernetes
+kubernetes/
+kubectl
 
 # .NET Core
 project.lock.json
@@ -49,6 +47,10 @@ __pycache__/
 # VSCode
 *.vs
 *.vscode
+
+# Sqlite
+*.db
+*.db*
 
 # Expo
 .expo
@@ -67,10 +69,8 @@ dist/
 *.sap
 *.e2e
 
-# Visual Studio cache files
-# files ending in .cache can be ignored
+# cache files
 *.[Cc]ache
-# but keep track of directories ending in .cache
 !?*.[Cc]ache/
 
 # User-specific files
@@ -93,5 +93,8 @@ dist/
 *.VisualState.xml
 TestResult.xml
 
-#MacOS
+# MacOS
 .DS_Store
+product-tracking/SELECT a.sql
+proxy/
+mcp-server/

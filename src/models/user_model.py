@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Annotated, List, Optional
 from bson import ObjectId
 from pydantic import BaseModel, BeforeValidator, Field, field_validator
+from dataclasses import dataclass
 
 from src.models.address_model import Address
 from src.models.pydantic_objects import PyObjectId
@@ -17,6 +18,7 @@ def to_iso_format(value: datetime) -> str:
         return value.isoformat()
     return value
 
+@dataclass
 class User(BaseModel):
     id: Optional[PyObjectId] = Field(default= None, validation_alias="_id")
     name: str
@@ -33,8 +35,6 @@ class User(BaseModel):
     created_at: datetime = datetime.now()
     updated_at: Optional[datetime] = None
 
-    #model_config = ConfigDict(arbitrary_types_allowed=True)
-
     def dict(self, **args):
         output = super().model_dump(**args)
         for k,o in output.items():
@@ -49,7 +49,3 @@ class User(BaseModel):
     def capitalize(cls, value: str) -> str:
         return value.capitalize()
     
-    # @field_validator('id', mode='after')
-    # @classmethod
-    # def get_object_id_value(cls, value: ObjectId) -> str:
-    #     return value.__str__()
