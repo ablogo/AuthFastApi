@@ -18,12 +18,12 @@ router = APIRouter(
     prefix="/oauth"
 )
 oauth2_scheme = JWTCustom(tokenUrl="/auth/sign-in")
-db_dependency = Annotated[MongoAsyncService, Depends(Provide[Container.database_client])]
-log_dependency = Annotated[log2mongo, Depends(Provide[Container.logging])]
-    
+MongoSvc = Annotated[MongoAsyncService, Depends(Provide[Container.database_client])]
+LogSvc = Annotated[log2mongo, Depends(Provide[Container.logging])]
+
 @router.get("/google-url")
 @inject
-async def get_google_url(db: db_dependency, log: log_dependency, request: Request):
+async def get_google_url(log: LogSvc, request: Request):
     try:
         log.logger.info(f" sign-up from ip: { request.client.host }") # type: ignore
         content = ""
@@ -38,40 +38,40 @@ async def get_google_url(db: db_dependency, log: log_dependency, request: Reques
 
     except Exception as e:
         log.logger.error(e)
-    finally:
-        if status_code == status.HTTP_307_TEMPORARY_REDIRECT:
-            return RedirectResponse(content)
-        else:
-            return Response(content, status_code)
-    
+
+    if status_code == status.HTTP_307_TEMPORARY_REDIRECT:
+        return RedirectResponse(content)
+    else:
+        return Response(content, status_code)
+
 @router.get("/google-response")
 @inject
-async def get_google_response(db: db_dependency, log: log_dependency, request: Request):
+async def get_google_response(db: MongoSvc, log: LogSvc, request: Request):
     try:
         log.logger.info(f"Google sign-up from ip: { request.client.host }") # type: ignore
         content = ""
         status_code = status.HTTP_401_UNAUTHORIZED
-        google_token = await get_auth_response(request.url.__str__())
-        
+        google_token = await get_auth_response(str(request.url))
+
         if google_token:
-            token_data = await get_token_claims_unverify_signature(google_token.id_token.__str__()) # type: ignore
-            user = await get_user(token_data['email'], db.get_db())
+            token_data = await get_token_claims_unverify_signature(str(google_token.id_token)) # type: ignore
+            user = await get_user(token_data["email"], db.get_db())
 
             if user is None:
                 user = await create_user(db.database, User(
-                    name = token_data['given_name'],
-                    last_name = token_data['family_name'],
-                    email= token_data['email'],
+                    name = token_data["given_name"],
+                    last_name = token_data["family_name"],
+                    email= token_data["email"],
                     email_verified = True,
-                    password= token_data['at_hash'],
-                    issuer = token_data['iss'],
+                    password= token_data["at_hash"],
+                    issuer = token_data["iss"],
                     disabled=False))
-                
+
                 if user:
-                    result = await add_user_picture(token_data['email'], db.get_db(), pic_url = token_data["picture"])
+                    await add_user_picture(token_data["email"], db.get_db(), pic_url = token_data["picture"])
 
             if user:
-                result, token = await external_login(user.email, token_data['iss'], db.database)
+                result, token = await external_login(user.email, token_data["iss"], db.database)
 
                 if token:
                     content = token.model_dump()
@@ -79,8 +79,7 @@ async def get_google_response(db: db_dependency, log: log_dependency, request: R
 
     except Exception as e:
         log.logger.error(e)
-    finally:
-        if status_code == status.HTTP_200_OK:
-            return JSONResponse(content, status_code)
-        else:
-            return Response(status_code = status_code)
+    if status_code == status.HTTP_200_OK:
+        return JSONResponse(content, status_code)
+    else:
+        return Response(status_code = status_code)
