@@ -1,3 +1,8 @@
+"""FastAPI application entry point.
+
+Configures dependency injection, application lifespan hooks, CORS middleware,
+API routers, and root health-check endpoints.
+"""
 from datetime import datetime
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
@@ -5,13 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.routers import auth_router, products_router, users_router, oauth2_router
 from src.routers.admin import users_router as admin_user_router, security_router
-from src.middlewares.jwt_middleware import JWTMiddleware
-from src.middlewares.http_middleware import HttpMiddleware
+#from src.middlewares.jwt_middleware import JWTMiddleware
+#from src.middlewares.http_middleware import HttpMiddleware
 from src.dependency_injection.containers import Container
 from src.dependency_injection.mongo_db import close_db
 
 container = Container()
-origins = container.config.d.CORS_ALLOWED_HOSTS().split(',') if container.config.d.CORS_ALLOWED_HOSTS() else []
+origins = container.config.d.CORS_ALLOWED_HOSTS().split(",") if container.config.d.CORS_ALLOWED_HOSTS() else []
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
